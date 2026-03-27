@@ -1,0 +1,21 @@
+{
+  "name": "luma-api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "reset:user": "node scripts/reset-user.js",
+    "reset:instance": "node scripts/reset-instance.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^11.0.0",
+    "@fastify/rate-limit": "^10.3.0",
+    "bullmq": "^5.69.3",
+    "dockerode": "^4.0.4",
+    "fastify": "^5.2.1",
+    "ioredis": "^5.9.3",
+    "postgres": "^3.4.5"
+  }
+}

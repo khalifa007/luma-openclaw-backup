@@ -1,0 +1,59 @@
+FROM node:22-alpine
+
+# Install supervisord for running multiple processes
+RUN apk add --no-cache supervisor
+
+WORKDIR /app
+
+# Copy API
+COPY apps/api/package*.json ./api/
+RUN cd api && npm ci --only=production
+
+COPY apps/api/src ./api/src
+
+# Copy Web
+COPY apps/web/package*.json ./web/
+RUN cd web && npm install
+
+COPY apps/web/app ./web/app
+COPY apps/web/components ./web/components
+COPY apps/web/lib ./web/lib
+COPY apps/web/next.config.mjs ./web/
+COPY apps/web/tsconfig.json ./web/
+
+# Create supervisord config
+RUN mkdir -p /etc/supervisor.d
+COPY <<EOF /etc/supervisor.d/openclaw.ini
+[supervisord]
+nodaemon=true
+logfile=/dev/stdout
+logfile_maxbytes=0
+
+[program:api]
+command=node /app/api/src/index.js
+directory=/app/api
+autostart=true
+autorestart=true
+stdout_logfile=/dev/stdout
+stdout_logfile_maxbytes=0
+stderr_logfile=/dev/stderr
+stderr_logfile_maxbytes=0
+environment=PORT="3000"
+
+[program:web]
+command=npm run dev
+directory=/app/web
+autostart=true
+autorestart=true
+stdout_logfile=/dev/stdout
+stdout_logfile_maxbytes=0
+stderr_logfile=/dev/stderr
+stderr_logfile_maxbytes=0
+environment=PORT="3001",NEXT_PUBLIC_API_URL="http://localhost:3000"
+EOF
+
+# Expose both ports
+EXPOSE 3000 3001
+
+# Start supervisord
+CMD ["supervisord", "-c", "/etc/supervisord.conf"]

@@ -1,0 +1,7 @@
+{
+  "type": "module",
+  "dependencies": {
+    "dockerode": "^4.0.9",
+    "postgres": "^3.4.8"
+  }
+}

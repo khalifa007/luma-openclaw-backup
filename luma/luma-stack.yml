@@ -1,0 +1,137 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-luma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-luma}
+    volumes:
+      - luma_pgdata:/var/lib/postgresql/data
+    networks:
+      - luma_containers
+    deploy:
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.role == manager
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - luma_redisdata:/data
+    networks:
+      - luma_containers
+    deploy:
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.role == manager
+
+  api:
+    image: luma-api:latest
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-luma}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-luma}
+      REDIS_URL: redis://redis:6379
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL}
+      AI_PROXY_BASE_URL: ${AI_PROXY_BASE_URL:-}
+      AI_PROXY_API_KEY: ${AI_PROXY_API_KEY:-}
+      AI_PROXY_MODEL: ${AI_PROXY_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.2}
+      FRONTEND_URL: ${FRONTEND_URL:-https://your-domain.com}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      API_URL: ${API_URL:-https://api.your-domain.com}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://api.your-domain.com/api/auth/google/callback}
+      OPENCLAW_IMAGE: ${OPENCLAW_IMAGE:-ghcr.io/your-username/openclaw:latest}
+      CONTAINER_NETWORK: luma_containers
+      AI_PROXY_HOST: luma_api
+      ENABLE_CONTAINER_SUDO: ${ENABLE_CONTAINER_SUDO:-false}
+      DOCKER_WORKER_HOSTS: ${DOCKER_WORKER_HOSTS:-}
+      DOCKER_REGISTRY_USER: ${DOCKER_REGISTRY_USER:-}
+      DOCKER_REGISTRY_TOKEN: ${DOCKER_REGISTRY_TOKEN:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_IOS_CLIENT_ID: ${GOOGLE_IOS_CLIENT_ID:-}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN}
+      INITIAL_CREDITS: ${INITIAL_CREDITS:-1000}
+      CONFIG_BASE_DIR: /data/openclaw-configs
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - openclaw_configs:/data/openclaw-configs
+    networks:
+      - luma_containers
+      - openclaw_public
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        # ── HTTP routers (used when behind Cloudflare proxy) ──
+        # General API router
+        - "traefik.http.routers.luma-api.rule=Host(`your-domain.com`) && PathPrefix(`/api`) || Host(`api.your-domain.com`)"
+        - "traefik.http.routers.luma-api.entrypoints=web"
+        - "traefik.http.routers.luma-api.priority=100"
+        # SSE-specific router (higher priority, matches streaming paths)
+        - "traefik.http.routers.luma-api-sse.rule=(Host(`your-domain.com`) || Host(`api.your-domain.com`)) && (PathPrefix(`/api/chat/stream`) || PathPrefix(`/api/ai-proxy/v1`))"
+        - "traefik.http.routers.luma-api-sse.entrypoints=web"
+        - "traefik.http.routers.luma-api-sse.priority=200"
+        - "traefik.http.routers.luma-api-sse.middlewares=sse-headers@docker"
+        - "traefik.http.routers.luma-api-sse.service=luma-api"
+        # ── HTTPS routers (used when api.luma.om bypasses Cloudflare) ──
+        # General API router (HTTPS)
+        - "traefik.http.routers.luma-api-secure.rule=Host(`api.your-domain.com`)"
+        - "traefik.http.routers.luma-api-secure.entrypoints=websecure"
+        - "traefik.http.routers.luma-api-secure.priority=100"
+        - "traefik.http.routers.luma-api-secure.tls.certresolver=le"
+        - "traefik.http.routers.luma-api-secure.service=luma-api"
+        # SSE-specific router (HTTPS)
+        - "traefik.http.routers.luma-api-sse-secure.rule=Host(`api.your-domain.com`) && (PathPrefix(`/api/chat/stream`) || PathPrefix(`/api/ai-proxy/v1`))"
+        - "traefik.http.routers.luma-api-sse-secure.entrypoints=websecure"
+        - "traefik.http.routers.luma-api-sse-secure.priority=200"
+        - "traefik.http.routers.luma-api-sse-secure.middlewares=sse-headers@docker"
+        - "traefik.http.routers.luma-api-sse-secure.service=luma-api"
+        - "traefik.http.routers.luma-api-sse-secure.tls.certresolver=le"
+        # ── Wildcard subdomain router for user-hosted sites ──
+        - "traefik.http.routers.luma-sites.rule=HostRegexp(`{subdomain:[a-z0-9-]+}.your-domain.com`)"
+        - "traefik.http.routers.luma-sites.entrypoints=web"
+        - "traefik.http.routers.luma-sites.priority=50"
+        - "traefik.http.routers.luma-sites.service=luma-api"
+        # ── Shared middleware & service ──
+        # SSE anti-buffering middleware
+        - "traefik.http.middlewares.sse-headers.headers.customresponseheaders.X-Accel-Buffering=no"
+        # Flush response bytes every 1ms (no buffering)
+        - "traefik.http.services.luma-api.loadbalancer.server.port=3000"
+        - "traefik.http.services.luma-api.loadbalancer.responseforwarding.flushinterval=1ms"
+      placement:
+        constraints:
+          - node.role == manager
+
+  web:
+    image: luma-web:latest
+    environment:
+      NEXT_PUBLIC_API_URL: ${API_URL:-https://api.your-domain.com}
+      PORT: 3001
+    networks:
+      - openclaw_public
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.luma-web.rule=Host(`your-domain.com`)"
+        - "traefik.http.routers.luma-web.entrypoints=web"
+        - "traefik.http.services.luma-web.loadbalancer.server.port=3001"
+      placement:
+        constraints:
+          - node.role == manager
+
+networks:
+  openclaw_public:
+    external: true
+  luma_containers:
+    external: true
+
+volumes:
+  luma_pgdata:
+  luma_redisdata:
+  openclaw_configs:

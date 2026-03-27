@@ -1,0 +1,200 @@
+version: '3.8'
+
+# OpenClaw SaaS - Docker Swarm Stack
+# Deploy with: docker stack deploy -c docker-compose.yml openclaw
+
+services:
+  # ============================================
+  # TRAEFIK - Reverse Proxy & Ingress
+  # ============================================
+  traefik:
+    image: traefik:v2.11
+    command:
+      - "--api.dashboard=false"
+      - "--providers.docker=true"
+      - "--providers.docker.swarmMode=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=openclaw_public"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      # Let's Encrypt for SSL (api.your-domain.com bypasses Cloudflare for SSE)
+      - "--certificatesresolvers.le.acme.httpchallenge=true"
+      - "--certificatesresolvers.le.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.le.acme.email=admin@your-domain.com"
+      - "--certificatesresolvers.le.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik-certs:/letsencrypt
+    environment:
+      DOCKER_API_VERSION: "1.45"
+    networks:
+      - public
+    deploy:
+      mode: global
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - "traefik.enable=false"
+
+  # ============================================
+  # POSTGRESQL - Database
+  # ============================================
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-openclaw}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-openclaw}
+      POSTGRES_DB: ${DATABASE_NAME:-openclaw}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - internal
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-openclaw} -d ${DATABASE_NAME:-openclaw_saas}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # REDIS - Queue & Cache
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    networks:
+      - internal
+    deploy:
+      replicas: 1
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # API - Backend Service
+  # ============================================
+  api:
+    image: ${REGISTRY:-ghcr.io/your-username}/openclaw-api:${TAG:-latest}
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${DATABASE_NAME:-openclaw}
+      DATABASE_USER: ${DATABASE_USER:-openclaw}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-openclaw}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://your-domain.com}
+      FRONTEND_URL: ${FRONTEND_URL:-https://your-domain.com}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.your-domain.com}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
+      LB_IP: ${LB_IP:-0.0.0.0}
+      ORCHESTRATOR: swarm
+      OPENCLAW_IMAGE: ${OPENCLAW_IMAGE:-alpine/openclaw:latest}
+      PICOCLAW_IMAGE: ${PICOCLAW_IMAGE:-ghcr.io/your-username/picoclaw:latest}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET}
+      PAYPAL_MODE: ${PAYPAL_MODE:-sandbox}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - public
+      - internal
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.api.rule=Host(`api.your-domain.com`)"
+        - "traefik.http.routers.api.entrypoints=web"
+        - "traefik.http.services.api.loadbalancer.server.port=3000"
+        # Traefik v2+ natively supports WebSocket - no middleware needed
+    depends_on:
+      - postgres
+      - redis
+
+  # ============================================
+  # WORKER - Background Job Processor
+  # ============================================
+  worker:
+    image: ${REGISTRY:-ghcr.io/your-username}/openclaw-api:${TAG:-latest}
+    command: ["node", "src/workers/provisioning.worker.js"]
+    environment:
+      NODE_ENV: production
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${DATABASE_NAME:-openclaw}
+      DATABASE_USER: ${DATABASE_USER:-openclaw}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-openclaw}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      ORCHESTRATOR: swarm
+      OPENCLAW_IMAGE: ${OPENCLAW_IMAGE:-alpine/openclaw:latest}
+      PICOCLAW_IMAGE: ${PICOCLAW_IMAGE:-ghcr.io/your-username/picoclaw:latest}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - internal
+      - public
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+    depends_on:
+      - postgres
+      - redis
+
+  # ============================================
+  # WEB - Frontend Dashboard
+  # ============================================
+  web:
+    image: ${REGISTRY:-ghcr.io/your-username}/openclaw-web:${TAG:-latest}
+    networks:
+      - public
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.web.rule=Host(`your-domain.com`)"
+        - "traefik.http.routers.web.entrypoints=web"
+        - "traefik.http.services.web.loadbalancer.server.port=3001"
+
+# ============================================
+# NETWORKS
+# ============================================
+networks:
+  public:
+    driver: overlay
+    attachable: true  # Allow tenant containers to attach
+  internal:
+    driver: overlay
+    internal: true  # No external access
+
+# ============================================
+# VOLUMES
+# ============================================
+volumes:
+  postgres-data:
+  redis-data:
+  traefik-certs:

@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #F7F7F8;
+  --color-surface: #FFFFFF;
+  --color-text: #1A1A1A;
+  --color-muted: #6B7280;
+  --color-accent: #F59E0B;
+  --color-accent-pressed: #D97706;
+  --color-accent-light: #FEF3C7;
+  --color-blue: #DBEAFE;
+  --color-blue-muted: #93C5FD;
+  --color-pink: #FCA5A5;
+  --color-pink-muted: #EF4444;
+  --color-green: #BBF7D0;
+  --color-purple: #C4B5FD;
+  --color-divider: #E5E7EB;
+  --color-border: rgba(0,0,0,0.08);
+  --color-border-strong: rgba(0,0,0,0.15);
+  --color-user-bg: #F3F4F6;
+  --color-code-bg: #1E1E1E;
+  --color-code-text: #D4D4D4;
+
+  /* Legacy aliases so unredesigned pages still render correctly */
+  --color-yellow: #F59E0B;
+  --color-yellow-pressed: #D97706;
+  --color-yellow-light: #FEF3C7;
+
+  --shadow-card: 0 8px 24px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.03);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-bubble: 0 1px 4px rgba(0,0,0,0.04);
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html[lang="ar"] {
+  --font-sans: var(--font-cairo), 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0F0F10;
+  --color-surface: #1A1A1E;
+  --color-text: #E5E5E5;
+  --color-muted: #9CA3AF;
+  --color-accent-light: #422006;
+  --color-blue: #1E3A5F;
+  --color-blue-muted: #60A5FA;
+  --color-pink: #7F1D1D;
+  --color-pink-muted: #F87171;
+  --color-green: #14532D;
+  --color-purple: #5B21B6;
+  --color-divider: #2A2A2E;
+  --color-border: rgba(255,255,255,0.08);
+  --color-border-strong: rgba(255,255,255,0.15);
+  --color-user-bg: #252528;
+  --color-code-bg: #111111;
+  --color-yellow-light: #422006;
+  --shadow-card: 0 8px 24px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-bubble: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-divider);
+  border-radius: 999px;
+}
+
+/* Bounce animation for typing dots */
+@keyframes boop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.05); }
+}
+
+/* Pulse glow for loading */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.3); }
+  50% { box-shadow: 0 0 16px 6px rgba(245,158,11,0.15); }
+}
+
+/* Pop in animation */
+@keyframes pop-in {
+  0% { transform: scale(0.8); opacity: 0; }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Slide up animation for messages */
+@keyframes slide-up {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-boop {
+  animation: boop 1.2s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-pop-in {
+  animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.2s ease-out forwards;
+}

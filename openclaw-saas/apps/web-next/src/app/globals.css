@@ -1,0 +1,633 @@
+/* Google Fonts - must be first */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════
+   HAND-DRAWN / SCRIBBLE UI DESIGN SYSTEM
+   OpenClaw SaaS Landing Page
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ─── Warm, Paper-like Background ─── */
+  --bg-gradient-from: #FDF8F0;
+  --bg-gradient-to: #F5EFE6;
+  --bg-card: #FFFEF9;
+  --bg-card-alt: #FFF9F0;
+
+  /* Primary Colors */
+  --primary: #4A90D9;
+  --primary-dark: #3A7BC8;
+  --primary-light: #D6E8F7;
+
+  /* Secondary / Accent */
+  --accent: #FFB366;
+  --accent-dark: #FF9B50;
+  --accent-light: #FFE8CC;
+
+  /* Greens */
+  --green: #5CB85C;
+  --green-light: #D4EDDA;
+
+  /* Purples */
+  --purple: #9B6FCE;
+  --purple-light: #E8DDF5;
+
+  /* Pinks */
+  --pink: #E8789A;
+  --pink-light: #FDE4EC;
+
+  /* Neutrals */
+  --text-primary: #2D3436;
+  --text-secondary: #636E72;
+  --text-muted: #95A5A6;
+
+  /* Status Colors */
+  --success: #5CB85C;
+  --success-bg: #F0FFF4;
+  --warning: #F6AD55;
+  --warning-bg: #FFFAF0;
+  --error: #E74C3C;
+  --error-bg: #FFF5F5;
+
+  /* Hand-Drawn Borders */
+  --border: #2D3436;
+  --border-light: #95A5A6;
+  --border-sketch: 2px solid #2D3436;
+  --border-sketch-thick: 3px solid #2D3436;
+
+  /* Shadows - sketchy style */
+  --shadow-sketch: 4px 4px 0px #2D3436;
+  --shadow-sketch-sm: 2px 2px 0px #2D3436;
+  --shadow-sketch-hover: 6px 6px 0px #2D3436;
+  --shadow-sketch-color: 4px 4px 0px var(--primary);
+
+  /* Border Radius - slightly imperfect */
+  --radius-sketch: 3px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Fonts */
+  --font-heading: 'Fredoka', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'Inter', sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--bg-gradient-to);
+  --color-foreground: var(--text-primary);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-body);
+}
+
+/* ─── Base Styles ─── */
+body {
+  background: var(--bg-gradient-to);
+  min-height: 100vh;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Paper texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(74, 144, 217, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(255, 179, 102, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(92, 184, 92, 0.02) 0%, transparent 50%);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HAND-DRAWN CARD STYLES
+   ═══════════════════════════════════════════════════════════════ */
+
+.sketch-card {
+  background: var(--bg-card);
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-sketch);
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sketch-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-sketch-hover);
+}
+
+/* Double-line border card (like in the reference) */
+.sketch-card-double {
+  background: var(--bg-card);
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-sketch);
+  position: relative;
+}
+
+.sketch-card-double::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: -3px;
+  bottom: -3px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sketch);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Dashed border card */
+.sketch-card-dashed {
+  background: var(--bg-card);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sketch);
+  position: relative;
+}
+
+/* Colored accent cards */
+.sketch-card-accent {
+  background: var(--accent-light);
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-sketch);
+}
+
+.sketch-card-blue {
+  background: var(--primary-light);
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-sketch);
+}
+
+.sketch-card-green {
+  background: var(--green-light);
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-sketch);
+}
+
+.sketch-card-pink {
+  background: var(--pink-light);
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-sketch);
+}
+
+.sketch-card-purple {
+  background: var(--purple-light);
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-sketch);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HAND-DRAWN BUTTONS
+   ═══════════════════════════════════════════════════════════════ */
+
+.btn-sketch {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.2rem;
+  padding: 12px 32px;
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-sketch-primary {
+  background: var(--primary-light);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sketch-sm);
+}
+
+.btn-sketch-primary:hover {
+  background: var(--primary);
+  color: white;
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-sketch);
+}
+
+.btn-sketch-accent {
+  background: var(--accent-light);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sketch-sm);
+}
+
+.btn-sketch-accent:hover {
+  background: var(--accent);
+  color: white;
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-sketch);
+}
+
+.btn-sketch-outline {
+  background: transparent;
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.btn-sketch-outline:hover {
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sketch-sm);
+  transform: translate(-1px, -1px);
+}
+
+.btn-sketch-dark {
+  background: var(--text-primary);
+  color: white;
+  box-shadow: none;
+}
+
+.btn-sketch-dark:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--primary);
+}
+
+.btn-sketch-danger {
+  background: var(--error-bg);
+  color: var(--error);
+  box-shadow: none;
+}
+
+.btn-sketch-danger:hover {
+  background: var(--error);
+  color: white;
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-sketch-sm);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HAND-DRAWN ICONS / BADGES
+   ═══════════════════════════════════════════════════════════════ */
+
+.sketch-icon {
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sketch-sm);
+}
+
+.sketch-icon-sm {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  background: var(--bg-card);
+}
+
+.sketch-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  background: var(--bg-card);
+}
+
+.sketch-badge-green {
+  background: var(--green-light);
+  border-color: var(--green);
+  color: #276749;
+}
+
+.sketch-badge-accent {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROGRESS & STEP INDICATORS
+   ═══════════════════════════════════════════════════════════════ */
+
+.sketch-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.sketch-step-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background: var(--green);
+  position: relative;
+}
+
+.sketch-step-dot::after {
+  content: '✓';
+  color: white;
+  font-size: 12px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.sketch-step-line {
+  width: 40px;
+  height: 2px;
+  background: var(--green);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HAND-DRAWN SEPARATOR / DIVIDER
+   ═══════════════════════════════════════════════════════════════ */
+
+.sketch-divider {
+  border: none;
+  border-top: 2px dashed var(--border-light);
+  margin: 2rem 0;
+}
+
+.sketch-divider-solid {
+  border: none;
+  border-top: 2px solid var(--border);
+  margin: 1.5rem 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════════════════════════ */
+
+@keyframes sketch-wobble {
+
+  0%,
+  100% {
+    transform: rotate(-0.5deg);
+  }
+
+  50% {
+    transform: rotate(0.5deg);
+  }
+}
+
+@keyframes sketch-draw-in {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes float-gentle {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes scribble-underline {
+  0% {
+    width: 0;
+  }
+
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+}
+
+.animate-wobble {
+  animation: sketch-wobble 2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float-gentle 3s ease-in-out infinite;
+}
+
+.animate-draw-in {
+  animation: sketch-draw-in 0.6s ease-out forwards;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HAND-DRAWN UNDERLINE EFFECT
+   ═══════════════════════════════════════════════════════════════ */
+
+.sketch-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.sketch-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: -2px;
+  right: -2px;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 2px;
+  transform: rotate(-0.5deg);
+}
+
+.sketch-underline-primary::after {
+  background: var(--primary);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HAND-DRAWN NAV TAB BAR
+   ═══════════════════════════════════════════════════════════════ */
+
+.sketch-tabs {
+  display: inline-flex;
+  border: var(--border-sketch);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.sketch-tab {
+  padding: 8px 20px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  cursor: pointer;
+  border-right: 1.5px solid var(--border);
+  transition: background 0.15s;
+}
+
+.sketch-tab:last-child {
+  border-right: none;
+}
+
+.sketch-tab-active {
+  background: var(--purple-light);
+  font-weight: 600;
+}
+
+.sketch-tab:hover:not(.sketch-tab-active) {
+  background: var(--bg-card-alt);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INPUT STYLES (hand-drawn)
+   ═══════════════════════════════════════════════════════════════ */
+
+.sketch-input {
+  width: 100%;
+  padding: 10px 16px;
+  border: var(--border-sketch);
+  border-radius: var(--radius-sketch);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  background: var(--bg-card);
+  transition: box-shadow 0.15s;
+}
+
+.sketch-input:focus {
+  outline: none;
+  box-shadow: var(--shadow-sketch-sm);
+}
+
+.sketch-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STATUS BADGES (hand-drawn)
+   ═══════════════════════════════════════════════════════════════ */
+
+.badge-success {
+  background: var(--success-bg);
+  color: #276749;
+  border: 1.5px solid var(--success);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-body);
+}
+
+.badge-warning {
+  background: var(--warning-bg);
+  color: #C05621;
+  border: 1.5px solid var(--warning);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-body);
+}
+
+.badge-error {
+  background: var(--error-bg);
+  color: #C53030;
+  border: 1.5px solid var(--error);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-body);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DECORATIVE DOODLES
+   ═══════════════════════════════════════════════════════════════ */
+
+.doodle-circle {
+  width: 120px;
+  height: 120px;
+  border: 2px dashed var(--primary);
+  border-radius: 50%;
+  opacity: 0.15;
+  position: absolute;
+}
+
+.doodle-squiggle {
+  position: absolute;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SKETCH ROTATION VARIATIONS
+   ═══════════════════════════════════════════════════════════════ */
+
+.sketch-rotate-1 {
+  transform: rotate(-1deg);
+}
+
+.sketch-rotate-2 {
+  transform: rotate(0.8deg);
+}
+
+.sketch-rotate-3 {
+  transform: rotate(-0.5deg);
+}
+
+.sketch-rotate-4 {
+  transform: rotate(1.2deg);
+}
+
+.sketch-rotate-1:hover,
+.sketch-rotate-2:hover,
+.sketch-rotate-3:hover,
+.sketch-rotate-4:hover {
+  transform: rotate(0deg) translate(-2px, -2px);
+}
